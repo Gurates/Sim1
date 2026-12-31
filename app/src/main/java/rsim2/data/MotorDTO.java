@@ -6,6 +6,7 @@ public class MotorDTO {
     public int pin = -1;
     public boolean inverted = false;
     public float zeroOffsetDeg = 0.0f;
+    public float zeroPoseDeg = 0.0f;
     public float acceleration = 8.0f;
     public float speedRatio = 1.0f;
     public String output = "DIRECT_PIN";

@@ -227,6 +227,7 @@ public class SimToRealBridgeTest {
         j1.setPin(13);
         j1.setInverted(true);
         j1.setZeroOffsetDeg(15.0f);
+        j1.setZeroPoseDeg(-45.0f);
         j1.setMotorType("DYNAMIXEL");
         j1.setServoOutput(rsim2.scene.ServoOutput.PCA9685);
         j1.setI2cAddress(0x41);
@@ -252,6 +253,7 @@ public class SimToRealBridgeTest {
         assertEquals(13, restoredJ1.getPin());
         assertTrue(restoredJ1.isInverted());
         assertEquals(15.0f, restoredJ1.getZeroOffsetDeg(), 0.01f);
+        assertEquals(-45.0f, restoredJ1.getZeroPoseDeg(), 0.01f);
         assertEquals("DYNAMIXEL", restoredJ1.getMotorType());
         assertEquals(rsim2.scene.ServoOutput.PCA9685, restoredJ1.getServoOutput());
         assertEquals(0x41, restoredJ1.getI2cAddress());
@@ -294,6 +296,8 @@ public class SimToRealBridgeTest {
             assertEquals(9, joint.getPin());
             assertEquals(544, joint.getMinPulseUs());
             assertEquals(2400, joint.getMaxPulseUs());
+            assertEquals(90.0f, rsim2.scene.ServoMapping.zeroAngle(joint));
+            assertEquals(0.0f, joint.getZeroPoseDeg());
         } finally {
             java.nio.file.Files.deleteIfExists(file);
         }

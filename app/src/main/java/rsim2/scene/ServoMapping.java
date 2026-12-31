@@ -16,14 +16,6 @@ public final class ServoMapping {
 
     private ServoMapping() {}
 
-    public static double servoDegrees(Joint joint, double simulationDegrees) {
-        return servoDegrees(joint.getZeroOffsetDeg(), joint.isInverted(), simulationDegrees);
-    }
-
-    public static double servoDegrees(double offsetDegrees, boolean inverted, double simulationDegrees) {
-        return 90.0 + offsetDegrees + (inverted ? -simulationDegrees : simulationDegrees);
-    }
-
     public static int pulseUs(int centidegrees, int minUs, int maxUs) {
         return minUs + ((maxUs - minUs) * centidegrees + 9000) / 18000;
     }
@@ -78,7 +70,42 @@ public final class ServoMapping {
         }
     }
 
-    private static List<Joint> movable(List<Joint> joints) {
+    public static float zeroAngle(Joint joint) {
+        return (float) (ServoCalibration.CENTER_DEGREES + joint.getZeroOffsetDeg());
+    }
+
+    public static void setZeroAngle(Joint joint, float servoDegrees) {
+        joint.setZeroOffsetDeg((float) (servoDegrees - ServoCalibration.CENTER_DEGREES));
+    }
+
+    public static Float robotZeroAngle(List<Joint> joints) {
+        Float shared = null;
+        for (Joint joint : movable(joints)) {
+            if (shared == null) shared = zeroAngle(joint);
+            else if (Math.abs(shared - zeroAngle(joint)) > 0.05f) return null;
+        }
+        return shared != null ? shared : (float) ServoCalibration.CENTER_DEGREES;
+    }
+
+    public static void setRobotZeroAngle(List<Joint> joints, float servoDegrees) {
+        for (Joint joint : movable(joints)) setZeroAngle(joint, servoDegrees);
+    }
+
+    public static boolean hasCustomZeroPose(List<Joint> joints) {
+        return movable(joints).stream().anyMatch(joint -> joint.getZeroPoseDeg() != 0);
+    }
+
+    public static void useCurrentPoseAsZero(List<Joint> joints) {
+        for (Joint joint : movable(joints)) {
+            joint.setZeroPoseDeg(Math.round(Math.toDegrees(joint.getCommandedAngleRadians()) * 10) / 10.0f);
+        }
+    }
+
+    public static void resetZeroPose(List<Joint> joints) {
+        for (Joint joint : movable(joints)) joint.setZeroPoseDeg(0);
+    }
+
+    public static List<Joint> movable(List<Joint> joints) {
         if (joints == null) return List.of();
         return joints.stream().filter(joint -> joint != null && joint.getType() != JointType.FIXED).toList();
     }

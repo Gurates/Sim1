@@ -79,7 +79,11 @@ The copied HTTP configuration contains an access token, so do not commit it. See
 
 1. Upload StandardFirmata (57600 baud) to the board.
 2. Assign servo pins or PCA9685 channels in the Inspector.
-3. Open **Sim2Real**, connect to the port and click **Start Live Sync**.
+3. Open **Sim2Real** and set **Servo zero**, the angle of the real servos while every simulated joint is at 0°: 0 deg if they start at 0, 90 deg if they were mounted at their center. If the real arm looks different at that angle, pose the simulated arm like it and click **Use Current Pose**.
+4. Check the **Servo angles** table. Servos turn from 0° to 180°, so live sync stops when a joint leaves its **Sim range**.
+5. Connect to the port and click **Start Live Sync**.
+
+**Save Project** keeps the pins and the servo zero. **Import Robot** clears them.
 
 MCP motion works only in simulation. It is refused while live sync is on.
 

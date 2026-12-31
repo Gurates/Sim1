@@ -2,6 +2,8 @@ package rsim2.ui;
 
 import imgui.ImGui;
 import imgui.flag.ImGuiCond;
+import imgui.flag.ImGuiTableFlags;
+import imgui.flag.ImGuiTreeNodeFlags;
 import imgui.flag.ImGuiWindowFlags;
 import imgui.type.ImBoolean;
 import imgui.type.ImInt;
@@ -13,6 +15,7 @@ import rsim2.bridge.FirmataBridge;
 import rsim2.motion.MotionPlayer;
 import rsim2.motion.MotionSequence;
 import rsim2.scene.Joint;
+import rsim2.scene.ServoCalibration;
 import rsim2.scene.ServoMapping;
 import rsim2.scene.ServoOutput;
 import rsim2.telemetry.TrajectoryExporter;
@@ -26,6 +29,7 @@ import static org.lwjgl.system.MemoryStack.stackPush;
 public class BridgePanel {
     private static final int EXPORT_RATE_HZ = 50;
     private static final String[] WIRING_LABELS = {"Board pins (no driver)", "PCA9685 servo driver"};
+    private static final float[] ZERO_ANGLES = {90.0f, 0.0f};
 
     private boolean visible = false;
     private final ImBoolean isOpen = new ImBoolean(false);
@@ -67,10 +71,15 @@ public class BridgePanel {
     public void render() {
         if (!visible) return;
 
-        ImGui.setNextWindowSize(410.0f, 460.0f, ImGuiCond.FirstUseEver);
+        float height = Math.min(700.0f, ImGui.getIO().getDisplaySizeY() - 80.0f);
+        ImGui.setNextWindowSize(410.0f, height, ImGuiCond.FirstUseEver);
         ImGui.setNextWindowSizeConstraints(325.0f, 270.0f, Float.MAX_VALUE, Float.MAX_VALUE);
         if (ImGui.begin("Sim2Real", isOpen, ImGuiWindowFlags.NoCollapse)) {
             renderServoWiring();
+            ImGui.spacing();
+            ImGui.separator();
+            ImGui.spacing();
+            renderServoZero();
             ImGui.spacing();
             ImGui.separator();
             ImGui.spacing();
@@ -128,7 +137,77 @@ public class BridgePanel {
         } else if (output == ServoOutput.DIRECT_PIN) {
             ImGui.textDisabled("Servo signal wires go straight to board pins.");
         }
-        if (streaming) ImGui.textDisabled("Stop live sync to change the wiring.");
+        if (streaming) ImGui.textDisabled("Stop live sync to change the wiring or servo zero.");
+    }
+
+    private void renderServoZero() {
+        List<Joint> servoJoints = ServoMapping.movable(joints);
+        Float angle = ServoMapping.robotZeroAngle(joints);
+        boolean customPose = ServoMapping.hasCustomZeroPose(joints);
+
+        ImGui.text("Servo zero");
+        ImGui.beginDisabled(servoJoints.isEmpty() || BridgeManager.getInstance().isLiveSyncEnabled());
+        ImGui.setNextItemWidth(200.0f);
+        if (ImGui.beginCombo("##servoZero", angle == null ? "Mixed (set per joint)" : zeroLabel(angle))) {
+            for (float option : ZERO_ANGLES) {
+                if (ImGui.selectable(zeroLabel(option), angle != null && angle == option)) {
+                    ServoMapping.setRobotZeroAngle(joints, option);
+                }
+            }
+            ImGui.endCombo();
+        }
+        if (ImGui.isItemHovered()) {
+            ImGui.setTooltip("Choose 0 deg if the servos start at 0, or 90 deg if they were mounted at their center.\n"
+                    + "Applies to every joint. Single joints can be changed in the Inspector.");
+        }
+
+        if (ImGui.button("Use Current Pose")) ServoMapping.useCurrentPoseAsZero(joints);
+        if (ImGui.isItemHovered()) {
+            ImGui.setTooltip("Use this if the real robot looks different while its servos are at the angle above.\n"
+                    + "Pose the simulated robot like the real one first, then click.");
+        }
+        ImGui.sameLine();
+        ImGui.beginDisabled(!customPose);
+        if (ImGui.button("Use 0 deg Pose")) ServoMapping.resetZeroPose(joints);
+        ImGui.endDisabled();
+        ImGui.endDisabled();
+        ImGui.textWrapped("The real servos must be at this angle when "
+                + (customPose ? "the simulated robot is in the captured pose." : "every simulated joint is at 0 deg."));
+
+        if (!servoJoints.isEmpty() && ImGui.collapsingHeader("Servo angles (deg)", ImGuiTreeNodeFlags.DefaultOpen)) {
+            renderServoAngles(servoJoints);
+        }
+    }
+
+    private static String zeroLabel(float angle) {
+        if (angle == 90) return "90 deg (servo center)";
+        return angle == 0 ? "0 deg (servo start)" : String.format(Locale.ROOT, "%.1f deg", angle);
+    }
+
+    private static void renderServoAngles(List<Joint> servoJoints) {
+        if (!ImGui.beginTable("##servoAngles", 5, ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.SizingStretchProp)) return;
+        for (String column : new String[]{"Joint", "Output", "Sim", "Servo", "Sim range"}) ImGui.tableSetupColumn(column);
+        ImGui.tableHeadersRow();
+        for (Joint joint : servoJoints) {
+            ServoCalibration calibration = ServoCalibration.of(joint);
+            double angle = Math.toDegrees(joint.getCommandedAngleRadians());
+            ImGui.tableNextColumn();
+            ImGui.text(joint.getId());
+            ImGui.tableNextColumn();
+            ImGui.text(joint.getPin() < 0 ? "-" : (joint.getServoOutput() == ServoOutput.PCA9685 ? "Ch " : "Pin ") + joint.getPin());
+            ImGui.tableNextColumn();
+            ImGui.text(oneDecimal(angle));
+            ImGui.tableNextColumn();
+            if (calibration.reaches(angle)) ImGui.text(oneDecimal(calibration.toCentidegrees(angle) / 100.0));
+            else ImGui.textColored(0.85f, 0.2f, 0.15f, 1.0f, oneDecimal(calibration.toServo(angle)));
+            ImGui.tableNextColumn();
+            ImGui.text(calibration.describeReach(joint));
+        }
+        ImGui.endTable();
+    }
+
+    private static String oneDecimal(double value) {
+        return String.format(Locale.ROOT, "%.1f", Math.round(value * 10) / 10.0);
     }
 
     private void renderFirmata() {

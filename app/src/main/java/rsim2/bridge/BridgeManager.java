@@ -192,7 +192,7 @@ public class BridgeManager {
         reusableDegreesMap.clear();
         for (Joint j : joints) {
             if (j != null && j.getId() != null) {
-                reusableDegreesMap.put(j.getId(), (float) Math.toDegrees(j.getCurrentAngleRadians()));
+                reusableDegreesMap.put(j.getId(), (float) Math.toDegrees(j.getCommandedAngleRadians()));
             }
         }
         streamJointPositions(reusableDegreesMap, timestamp, joints);

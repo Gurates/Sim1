@@ -791,7 +791,7 @@ public class ObjectInteractionController {
         if (approachPlayer != null && approachPlayer.getSequence() == approachSequence) approachPlayer.pause();
         for (Joint j : pendingChain) {
             if (j.getMotor() != null) {
-                j.getMotor().setTargetAngleRadians(j.getCurrentAngleRadians());
+                j.getMotor().setTargetAngleRadians(j.getCommandedAngleRadians());
                 j.getMotor().setCurrentVelocity(0);
             }
         }

@@ -295,7 +295,7 @@ public class PhysicsWorld implements rsim2.scene.ObjectInteractionController.Con
             for (DrivenJoint dj : robot.joints) {
                 float measured = dj.px.getJointPosition(PxArticulationAxisEnum.eTWIST);
                 if (!Float.isFinite(measured)) continue;
-                dj.joint.setAngle(measured);
+                dj.joint.setMeasuredAngle(measured);
                 dj.written = dj.joint.getCurrentAngleRadians();
                 dj.lastMeasured = measured;
                 measuredAngles.put(dj.joint, measured);

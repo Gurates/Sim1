@@ -139,6 +139,28 @@ class ServoExportFidelityTest {
     }
 
     @Test
+    void exportsUseTheServoZero() {
+        Joint pan = servo("pan", 9), lift = servo("lift", 10);
+        var joints = List.of(pan, lift);
+        ServoMapping.setRobotZeroAngle(joints, 0);
+        lift.setZeroPoseDeg(-30);
+        var motion = new MotionSequence("Starts at zero", 1, false);
+        motion.addKeyframe(new Keyframe(0, Map.of("pan", -0.02f, "lift", -30f)));
+        motion.addKeyframe(new Keyframe(1, Map.of("pan", 20f, "lift", 0f)));
+
+        var commands = arduinoCommands(TrajectoryExporter.toArduinoSketch(motion, joints, 10));
+        assertEquals(commands, pythonCommands(TrajectoryExporter.toPythonScript(motion, joints, 10)));
+        assertEquals(new Command(0, List.of(0, 0)), commands.getFirst());
+        assertEquals(new Command(1000000, List.of(3000, 2000)), commands.getLast());
+
+        motion.addKeyframe(new Keyframe(2, Map.of("pan", -20f, "lift", 0f)));
+        motion.setDurationSeconds(2);
+        String error = assertThrows(IllegalArgumentException.class,
+                () -> TrajectoryExporter.toArduinoSketch(motion, joints, 10)).getMessage();
+        assertTrue(error.contains("pan maps to -") && error.contains("can reach: 0 to 180."), error);
+    }
+
+    @Test
     void pca9685TicksMatchTheBoardClock() {
         assertEquals(122, Math.round(25_000_000.0 / (4096 * 50)));
         assertEquals(ServoMapping.PCA9685_PRESCALE + 1, Math.round(25_000_000.0 / (4096 * 50)));

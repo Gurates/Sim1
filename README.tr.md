@@ -79,7 +79,11 @@ Kopyalanan HTTP ayarında erişim anahtarı var, commit etme. Araç listesi ve i
 
 1. Karta StandardFirmata (57600 baud) yükle.
 2. Inspector'da servo pinlerini veya PCA9685 kanallarını ata.
-3. **Sim2Real**'ı aç, porta bağlan ve **Start Live Sync**'e tıkla.
+3. **Sim2Real**'ı aç ve **Servo zero**'yu seç. Bu, simülasyondaki bütün eklemler 0°'deyken gerçek servoların durduğu açıdır: servolar 0'dan başlıyorsa 0 deg, ortalarında takıldıysa 90 deg. Gerçek kol bu açıda farklı duruyorsa simülasyondaki kolu aynı poza getir ve **Use Current Pose**'a tıkla.
+4. **Servo angles** tablosunu kontrol et. Servolar 0° ile 180° arasında döner, bu yüzden bir eklem **Sim range** dışına çıkarsa canlı eşitleme durur.
+5. Porta bağlan ve **Start Live Sync**'e tıkla.
+
+**Save Project** pinleri ve servo sıfırını saklar, **Import Robot** bunları siler.
 
 MCP hareketleri yalnızca simülasyonda çalışır, canlı eşitleme açıkken reddedilir.
 

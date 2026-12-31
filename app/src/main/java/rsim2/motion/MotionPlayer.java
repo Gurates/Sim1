@@ -91,7 +91,7 @@ public class MotionPlayer {
     public void pause() {
         isPlaying = false;
         for (Joint joint : controlledJoints) if (joint.getMotor() != null) {
-            joint.getMotor().setTargetAngleRadians(joint.getCurrentAngleRadians());
+            joint.getMotor().setTargetAngleRadians(joint.getCommandedAngleRadians());
             joint.getMotor().setCurrentVelocity(0);
         }
     }

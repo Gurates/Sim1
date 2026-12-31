@@ -5,6 +5,7 @@ import rsim2.motion.MotionCurve;
 import rsim2.motion.MotionSequence;
 import rsim2.scene.Joint;
 import rsim2.scene.JointType;
+import rsim2.scene.ServoCalibration;
 import rsim2.scene.ServoMapping;
 import rsim2.scene.ServoOutput;
 
@@ -21,7 +22,6 @@ import java.util.TreeMap;
 record ServoTrajectory(String name, boolean loop, boolean hasSceneEvents, List<Channel> channels,
                        List<Sample> samples) {
     static final int MAX_LATENESS_US = 50_000;
-    private static final double ANGLE_TOLERANCE = 0.001;
     private static final int MAX_SAMPLES = 100_000;
     private static final int MAX_TARGETS = 1_000_000;
 
@@ -183,13 +183,12 @@ record ServoTrajectory(String name, boolean loop, boolean hasSceneEvents, List<C
 
     private static int servoTarget(Joint joint, Float degrees, boolean centered, float time) {
         double angle = modelAngle(joint, degrees);
-        double zero = centered ? 90 : (joint.isInverted() ? 180 : 0);
-        double target = zero + joint.getZeroOffsetDeg() + (joint.isInverted() ? -angle : angle);
-        if (!Double.isFinite(target) || target < -ANGLE_TOLERANCE || target > 180 + ANGLE_TOLERANCE) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT,
-                    "%s maps to %.2f servo degrees at motion time %.3f s. Adjust its offset or motion to fit 0–180 degrees.",
-                    joint.getId(), target, time));
+        ServoCalibration calibration = centered ? ServoCalibration.of(joint)
+                : new ServoCalibration((joint.isInverted() ? 180 : 0) + joint.getZeroOffsetDeg(), 0, joint.isInverted());
+        if (!calibration.reaches(angle)) {
+            throw new IllegalArgumentException(calibration.describeMiss(joint, angle) + String.format(Locale.ROOT,
+                    " Change the servo zero or the motion at %.3f s.", time));
         }
-        return (int) Math.round(Math.clamp(target, 0, 180) * 100);
+        return calibration.toCentidegrees(angle);
     }
 }

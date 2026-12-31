@@ -22,6 +22,7 @@ import rsim2.scene.ServoOutput;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.IntStream;
 
 public class InspectorPanel {
@@ -41,7 +42,7 @@ public class InspectorPanel {
 
     private final ImInt jointPinVal = new ImInt();
     private final ImBoolean jointInvertVal = new ImBoolean();
-    private final float[] jointOffsetArr = new float[1];
+    private final float[] jointZeroArr = new float[1];
     private final ImInt jointOutputVal = new ImInt();
     private final ImInt jointAddressVal = new ImInt();
     private final int[] jointPulseArr = new int[2];
@@ -378,13 +379,15 @@ public class InspectorPanel {
                     existingJoint.setInverted(jointInvertVal.get());
                 }
 
-                jointOffsetArr[0] = existingJoint.getZeroOffsetDeg();
+                jointZeroArr[0] = ServoMapping.zeroAngle(existingJoint);
                 ImGui.setNextItemWidth(-1.0f);
-                if (ImGui.sliderFloat("##hwOffset", jointOffsetArr, -90.0f, 90.0f, "Offset: %.1f deg")) {
-                    existingJoint.setZeroOffsetDeg(jointOffsetArr[0]);
+                if (ImGui.sliderFloat("##hwZero", jointZeroArr, 0.0f, 180.0f, "Servo zero: %.1f deg")) {
+                    ServoMapping.setZeroAngle(existingJoint, jointZeroArr[0]);
                 }
                 if (ImGui.isItemHovered()) {
-                    ImGui.setTooltip("Zero position angular offset in degrees");
+                    ImGui.setTooltip(String.format(Locale.ROOT,
+                            "Angle of the real servo while this joint is at %.1f deg in the simulator.\nCtrl+click to type a value.",
+                            existingJoint.getZeroPoseDeg()));
                 }
             }
         }

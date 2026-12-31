@@ -808,6 +808,7 @@ public final class McpRobotController {
             item.addProperty("max_pulse_us", joint.getMaxPulseUs());
             item.addProperty("inverted", joint.isInverted());
             item.addProperty("zero_offset_degrees", joint.getZeroOffsetDeg());
+            item.addProperty("zero_pose_degrees", joint.getZeroPoseDeg());
             var motor = joint.getMotor();
             if (motor != null) {
                 item.addProperty("target_degrees", Math.toDegrees(motor.getTargetAngleRadians()));

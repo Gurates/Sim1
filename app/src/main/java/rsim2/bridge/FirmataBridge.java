@@ -8,6 +8,7 @@ import org.firmata4j.firmata.FirmataMessageFactory;
 import org.firmata4j.transport.TransportInterface;
 import rsim2.scene.Joint;
 import rsim2.scene.JointType;
+import rsim2.scene.ServoCalibration;
 import rsim2.scene.ServoMapping;
 import rsim2.scene.ServoOutput;
 
@@ -38,16 +39,13 @@ public class FirmataBridge implements RobotBridge {
 
     private record Target(int address, int pin) {}
 
-    private record Channel(Joint joint, Target target, boolean inverted, float offset, int minUs, int maxUs) {
+    private record Channel(Joint joint, Target target, ServoCalibration calibration, int minUs, int maxUs) {
         int pulseUs(float simulationAngle) {
-            double angle = ServoMapping.servoDegrees(offset, inverted, simulationAngle);
-            if (!Double.isFinite(angle) || angle < -0.001 || angle > 180.001) {
-                throw new IllegalArgumentException(String.format(Locale.ROOT,
-                        "%s maps to %.2f servo degrees. Adjust its angle or offset to fit 0–180 degrees.",
-                        joint.getId(), angle));
+            if (!calibration.reaches(simulationAngle)) {
+                throw new IllegalArgumentException(calibration.describeMiss(joint, simulationAngle)
+                        + " Change the servo zero or keep the joint in that range.");
             }
-            int centidegrees = (int) Math.round(Math.clamp(angle, 0, 180) * 100);
-            return ServoMapping.pulseUs(centidegrees, minUs, maxUs);
+            return ServoMapping.pulseUs(calibration.toCentidegrees(simulationAngle), minUs, maxUs);
         }
     }
 
@@ -140,7 +138,7 @@ public class FirmataBridge implements RobotBridge {
 
         Map<String, Channel> channels = readChannels(joints);
         for (Channel channel : channels.values()) {
-            channel.pulseUs((float) Math.toDegrees(channel.joint().getCurrentAngleRadians()));
+            channel.pulseUs((float) Math.toDegrees(channel.joint().getCommandedAngleRadians()));
         }
         stats.clearLastError();
         streamingChannels = channels;
@@ -191,7 +189,7 @@ public class FirmataBridge implements RobotBridge {
                             ? String.format(Locale.ROOT, "PCA9685 0x%02X channel %d is assigned more than once.", target.address(), pin)
                             : "Arduino pin " + pin + " is assigned more than once.");
                 }
-                Channel channel = new Channel(joint, target, joint.isInverted(), joint.getZeroOffsetDeg(),
+                Channel channel = new Channel(joint, target, ServoCalibration.of(joint),
                         joint.getMinPulseUs(), joint.getMaxPulseUs());
                 if (channels.putIfAbsent(id, channel) != null) {
                     throw new IllegalArgumentException("Duplicate joint ID: " + id);

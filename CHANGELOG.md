@@ -15,5 +15,6 @@ First public version.
 - Built-in AI panel for Google Gemini and OpenAI.
 - Continuous and segmented motion playback, motion files.
 - Live servo control through StandardFirmata and PCA9685, with E-stop.
+- Servo zero setting (0 or 90 degrees, or a captured pose) for live sync and motion export, with a table of the resulting servo angles.
 - Save Scene and Reset Scene buttons.
 - Motion export for Arduino and Raspberry Pi.

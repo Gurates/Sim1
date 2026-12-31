@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import rsim2.collision.BoxShape;
 import rsim2.graphics.Mesh;
+import rsim2.motion.MotionPlayer;
 import rsim2.scene.Joint;
 import rsim2.scene.JointType;
 import rsim2.scene.SceneNode;
@@ -116,6 +117,11 @@ class PhysicsWorldTest {
             world.update(root, joints, 1f / 60f, 0f);
         }
         assertTrue(j.getCurrentAngleRadians() < 1.0f, "Joint stalls against a 28 kg block: " + j.getCurrentAngleRadians());
+
+        MotionPlayer player = new MotionPlayer();
+        player.bindJoints(joints);
+        player.pause();
+        assertEquals(1.2f, j.getMotor().getTargetAngleRadians(), 1e-6f, "Pause holds the commanded angle");
     }
 
     @Test void heldObjectFollowsRobotKinematically() {

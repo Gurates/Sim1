@@ -11,6 +11,7 @@ public class Joint {
     private Vector3f axis;
     private final Quaternionf originRotation;
     private float currentAngleRadians;
+    private float commandedAngleRadians;
     private float minLimit;
     private float maxLimit;
     private float maxSpeed;
@@ -19,6 +20,7 @@ public class Joint {
     private int pin = -1;
     private boolean inverted = false;
     private float zeroOffsetDeg = 0.0f;
+    private float zeroPoseDeg = 0.0f;
     private String motorType = "SERVO_PWM";
     private ServoOutput servoOutput = ServoOutput.DIRECT_PIN;
     private int i2cAddress = ServoMapping.PCA9685_DEFAULT_ADDRESS;
@@ -54,6 +56,15 @@ public class Joint {
     }
 
     public void setAngle(float radians) {
+        if (type == JointType.FIXED) {
+            return;
+        }
+        this.commandedAngleRadians = radians;
+        setMeasuredAngle(radians);
+    }
+
+    /** Moves the simulated joint without changing the angle it was told to hold. */
+    public void setMeasuredAngle(float radians) {
         if (type == JointType.FIXED) {
             return;
         }
@@ -111,6 +122,10 @@ public class Joint {
         return currentAngleRadians;
     }
 
+    public float getCommandedAngleRadians() {
+        return commandedAngleRadians;
+    }
+
     public float getMinLimit() {
         return minLimit;
     }
@@ -153,6 +168,14 @@ public class Joint {
 
     public void setZeroOffsetDeg(float zeroOffsetDeg) {
         this.zeroOffsetDeg = zeroOffsetDeg;
+    }
+
+    public float getZeroPoseDeg() {
+        return zeroPoseDeg;
+    }
+
+    public void setZeroPoseDeg(float zeroPoseDeg) {
+        this.zeroPoseDeg = zeroPoseDeg;
     }
 
     public String getMotorType() {

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import rsim2.scene.Joint;
 import rsim2.scene.JointType;
 import rsim2.scene.SceneNode;
+import rsim2.scene.ServoMapping;
 import rsim2.scene.ServoOutput;
 
 import java.util.Arrays;
@@ -150,6 +151,70 @@ class FirmataBridgeTest {
     }
 
     @Test
+    void servosThatStartAtZeroReceiveTheSimulatedAngle() throws InterruptedException {
+        Joint pan = pcaJoint("pan", 0x40, 0);
+        List<Joint> joints = List.of(pan);
+        ServoMapping.setRobotZeroAngle(joints, 0);
+        pan.setAngle((float) Math.toRadians(-0.02));
+        manager.registerJoints(joints);
+        manager.setLiveSyncEnabled(true);
+        manager.streamCurrentJointStates(joints, 0);
+
+        board.expectI2cWrite(0x40, 0x00, 0x10);
+        board.expectI2cWrite(0x40, 0xFE, 121);
+        board.expectI2cWrite(0x40, 0x00, 0x20);
+        board.expectI2cWrite(0x40, pcaPulse(0, 544));
+        pan.setAngle((float) Math.toRadians(20));
+        board.awaitMessage(() -> manager.streamCurrentJointStates(joints, 0), i2cWrite(0x40, pcaPulse(0, 750)));
+
+        pan.setAngle((float) Math.toRadians(-20));
+        await(() -> {
+            manager.streamCurrentJointStates(joints, 0);
+            return !manager.isLiveSyncEnabled();
+        });
+        assertTrue(bridge.getStats().getLastError().contains("Joint angles the servo can reach: 0 to 180."));
+    }
+
+    @Test
+    void physicsDisturbancesDoNotReachTheServos() throws InterruptedException {
+        Joint wrist = pcaJoint("wrist", 0x40, 2);
+        List<Joint> joints = List.of(wrist);
+        ServoMapping.setRobotZeroAngle(joints, 0);
+        wrist.setMeasuredAngle((float) Math.toRadians(-8));
+        manager.registerJoints(joints);
+        manager.setLiveSyncEnabled(true);
+        manager.streamCurrentJointStates(joints, 0);
+        for (int setup = 0; setup < 3; setup++) board.commands.poll(2, TimeUnit.SECONDS);
+        board.expectI2cWrite(0x40, pcaPulse(2, 544));
+        assertTrue(manager.isLiveSyncEnabled());
+    }
+
+    @Test
+    void liveSyncStartsFromTheCapturedZeroPose() throws InterruptedException {
+        Joint lift = pcaJoint("lift", 0x40, 1);
+        List<Joint> joints = List.of(lift);
+        lift.setAngle((float) Math.toRadians(-60));
+        ServoMapping.setRobotZeroAngle(joints, 0);
+        ServoMapping.useCurrentPoseAsZero(joints);
+        manager.registerJoints(joints);
+        manager.setLiveSyncEnabled(true);
+        manager.streamCurrentJointStates(joints, 0);
+        for (int setup = 0; setup < 3; setup++) board.commands.poll(2, TimeUnit.SECONDS);
+        board.expectI2cWrite(0x40, pcaPulse(1, 544));
+
+        lift.setAngle((float) Math.toRadians(-40));
+        board.awaitMessage(() -> manager.streamCurrentJointStates(joints, 0), i2cWrite(0x40, pcaPulse(1, 750)));
+
+        ServoMapping.resetZeroPose(joints);
+        manager.streamCurrentJointStates(joints, 0);
+        await(() -> {
+            manager.streamCurrentJointStates(joints, 0);
+            return !manager.isLiveSyncEnabled();
+        });
+        assertTrue(bridge.getStats().getLastError().contains("Hardware mapping changed"));
+    }
+
+    @Test
     void stopsLiveSyncWhenNoPca9685Answers() throws InterruptedException {
         List<Joint> joints = List.of(pcaJoint("base", 0x41, 0));
         manager.registerJoints(joints);
@@ -172,6 +237,11 @@ class FirmataBridgeTest {
         }
         message[message.length - 1] = 0xF7;
         return message;
+    }
+
+    private static int[] pcaPulse(int channel, int pulseUs) {
+        int ticks = ServoMapping.pca9685Ticks(pulseUs);
+        return new int[]{0x06 + 4 * channel, 0, 0, ticks & 0xFF, ticks >> 8};
     }
 
     private static Joint pcaJoint(String name, int address, int channel) {
