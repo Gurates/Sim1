@@ -41,7 +41,9 @@ public class ToolbarPanel {
     private CollisionPanel collisionPanel;
     private final McpPanel mcpPanel;
     private String motionStatus = "";
+    private long sceneSavedAt;
     private final SceneObjectHierarchy sceneObjectHierarchy = new SceneObjectHierarchy();
+    private boolean sceneControlsVisible = false;
 
     public ToolbarPanel(Engine engine, SceneNode rootNode, SelectionManager selectionManager,
             CommandHistory commandHistory, AIPanel aiPanel) {
@@ -257,6 +259,12 @@ public class ToolbarPanel {
                 ImGui.setTooltip(String.format("Motion: %s (%.2fs / %.2fs)%s", seq.getName(), curTime, duration, hint));
             }
         }
+        
+        ImGui.sameLine(displayWidth - 460.0f);
+
+        if(ImGui.button("Scene", 50f, 24f)){
+            sceneControlsVisible = !sceneControlsVisible;
+        }
 
 
         ImGui.sameLine(displayWidth - 383.0f);
@@ -336,9 +344,43 @@ public class ToolbarPanel {
             ImGui.setTooltip("AI Assistant: Robot control & motion planning");
         }
 
+        if (sceneControlsVisible) {
+            renderSceneControls();
+        }
         ImGui.end();
+        //renderSceneControls();
         mcpPanel.render();
         sceneObjectHierarchy.render(rootNode, selectionManager);
+    }
+
+    private void renderSceneControls() {
+        ImGui.setNextWindowPos(288.0f, 48.0f, ImGuiCond.Always);
+        int flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.AlwaysAutoResize
+                | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoFocusOnAppearing;
+        ImGui.begin("Scene controls", flags);
+
+        String saveBlockReason = engine.sceneSaveBlockReason();
+        boolean justSaved = System.currentTimeMillis() - sceneSavedAt < 2000;
+        ImGui.beginDisabled(saveBlockReason != null);
+        if (ImGui.button(justSaved ? "Saved###saveScene" : "Save Scene###saveScene", 92.0f, 24.0f) && engine.saveScene()) {
+            sceneSavedAt = System.currentTimeMillis();
+        }
+        ImGui.endDisabled();
+        if (ImGui.isItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) {
+            ImGui.setTooltip(saveBlockReason != null ? saveBlockReason
+                    : "Remember the current scene for Reset Scene.\nKept until you close RSim2 or load another robot.");
+        }
+
+        ImGui.sameLine();
+        String resetBlockReason = engine.sceneResetBlockReason();
+        ImGui.beginDisabled(resetBlockReason != null);
+        if (ImGui.button("Reset Scene", 92.0f, 24.0f) && engine.resetScene()) motionStatus = "";
+        ImGui.endDisabled();
+        if (ImGui.isItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) {
+            ImGui.setTooltip(resetBlockReason != null ? resetBlockReason
+                    : "Return to the saved scene.\nClears the current motion and undo history.");
+        }
+        ImGui.end();
     }
 
     private void renderSegmentedToggle(MotionPlayer player, boolean playing) {
@@ -398,6 +440,8 @@ public class ToolbarPanel {
         }
 
         if (!motionStatus.isEmpty()) ImGui.textWrapped(motionStatus);
+
+
         ImGui.endPopup();
     }
 

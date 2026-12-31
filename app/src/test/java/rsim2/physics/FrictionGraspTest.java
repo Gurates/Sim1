@@ -10,6 +10,7 @@ import rsim2.scene.Joint;
 import rsim2.scene.JointType;
 import rsim2.scene.ObjectInteractionController;
 import rsim2.scene.SceneNode;
+import rsim2.scene.SceneSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -103,6 +104,47 @@ class FrictionGraspTest {
         assertFalse(interactions.isHeld(box), "Released after opening. Events: " + events);
         assertTrue(events.stream().anyMatch(e -> e.startsWith("Released box")), "Events: " + events);
         assertTrue(boxPos().y < 0.1f, "Box falls to the ground once released: " + boxPos());
+    }
+
+    void reset(SceneSnapshot snapshot) {
+        List<Joint> live = new ArrayList<>(joints);
+        snapshot.restore(live, interactions);
+        joints = live;
+        world.restart();
+    }
+
+    @Test void sceneResetPutsTheObjectBackAndTheGraspCanRunAgain() {
+        frames(0.5f);
+        SceneSnapshot snapshot = new SceneSnapshot(root, joints, interactions);
+        Vector3f start = boxPos();
+        for (int round = 0; round < 2; round++) {
+            jaw.getMotor().setTargetAngleRadians(-.6f);
+            frames(1f);
+            assertTrue(interactions.isHeld(box), "Gripped in round " + round + ". Events: " + events);
+            roll.getMotor().setTargetAngleRadians(1f);
+            frames(0.5f);
+            reset(snapshot);
+            assertEquals(start, boxPos());
+            assertFalse(interactions.isHeld(box));
+            frames(0.5f);
+            assertTrue(boxPos().distance(start) < 0.01f, "Box stays where it was saved: " + boxPos());
+            assertEquals(0f, roll.getCurrentAngleRadians(), 0.01f);
+        }
+    }
+
+    @Test void sceneSavedWhileHoldingAnObjectIsRestoredHoldingIt() {
+        frames(0.5f);
+        jaw.getMotor().setTargetAngleRadians(-.6f);
+        frames(1f);
+        SceneSnapshot snapshot = new SceneSnapshot(root, joints, interactions);
+        jaw.getMotor().setTargetAngleRadians(.3f);
+        roll.getMotor().setTargetAngleRadians((float) Math.PI / 2);
+        frames(2f);
+        assertFalse(interactions.isHeld(box));
+        reset(snapshot);
+        frames(0.5f);
+        assertTrue(interactions.isHeld(box), "Events: " + events);
+        assertTrue(boxPos().y > 0.9f, "Box: " + boxPos());
     }
 
     @Test void releaseCommandOpensTheJaw() {

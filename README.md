@@ -1,12 +1,12 @@
-# RSim2
+# RSim
 
 **A desktop robot arm simulator that an AI can control.** Import your arm, connect Claude, Codex or another MCP client, and ask it to pick something up. When the motion looks right, send it to real servos.
 
 [Türkçe](README.tr.md) · [MCP guide](docs/mcp.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
-![An SO-101 arm holding a box in RSim2](docs/images/rsim2.png)
+![An SO-101 arm holding a box in RSim](docs/images/rsim2.png)
 
-> RSim2 is in early development. Expect rough edges and breaking changes.
+> RSim is in early development. Expect rough edges and breaking changes.
 
 ## Features
 
@@ -15,6 +15,7 @@
 - **Physics.** NVIDIA PhysX with gravity, friction and grasping by contact.
 - **Robot import.** URDF and MJCF (`.urdf`, `.xml`) with STL and OBJ meshes.
 - **Motion.** Continuous or segmented playback, saved to and loaded from files.
+- **Scene reset.** Save the scene once, then return to it with one click after any motion.
 - **Collision checks.** Self, ground and object collisions, with ignorable pairs.
 - **Sim2Real.** Live control of PWM servos through StandardFirmata, directly or with a PCA9685 board. Export motions as an Arduino sketch, an Arduino header or a Raspberry Pi Python script.
 
@@ -39,11 +40,11 @@ Linux and macOS:
 ./gradlew :app:run
 ```
 
-RSim2 is developed and tested on Windows 11. The build includes Linux and macOS libraries, but nobody has tested them yet. Reports are welcome.
+RSim is developed and tested on Windows 11. The build includes Linux and macOS libraries, but nobody has tested them yet. Reports are welcome.
 
 ### First steps
 
-1. Click **Import Robot** and choose a `.urdf` or MJCF `.xml` file. RSim2 saves the project as `robot.json` in the same folder and **overwrites an existing file with that name**.
+1. Click **Import Robot** and choose a `.urdf` or MJCF `.xml` file. RSim saves the project as `robot.json` in the same folder and **overwrites an existing file with that name**.
 2. Click **Import Object** to add an OBJ or STL model to the scene.
 3. Click **MCP** or **AI** and tell the robot what to do.
 
@@ -87,7 +88,7 @@ MCP motion works only in simulation. It is refused while live sync is on.
 - Saved projects do not keep the robot's separate collision shapes. After reopening one, grasping is less reliable, so import the original robot file again.
 - Saved projects do not include scene objects.
 - The window can freeze for up to about a second while the AI plans a motion.
-- DAE meshes are not loaded. RSim2 looks for an STL or OBJ file with the same name.
+- DAE meshes are not loaded. RSim looks for an STL or OBJ file with the same name.
 - The AI panel stores API keys as plain text in `ai_config.json`. Git ignores this file; do not share it.
 
 ## Contributing

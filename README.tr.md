@@ -1,12 +1,12 @@
-# RSim2
+# RSim
 
 **Yapay zekânın kontrol edebildiği masaüstü robot kol simülatörü.** Robot kolunu içe aktar, Claude, Codex veya başka bir MCP istemcisini bağla ve bir nesneyi almasını iste. Hareket doğru görünüyorsa gerçek servolara gönder.
 
 [English](README.md) · [MCP kılavuzu (İngilizce)](docs/mcp.md) · [Katkı (İngilizce)](CONTRIBUTING.md) · [Değişiklikler (İngilizce)](CHANGELOG.md)
 
-![RSim2'de kutu tutan bir SO-101 robot kolu](docs/images/rsim2.png)
+![RSim'de kutu tutan bir SO-101 robot kolu](docs/images/rsim2.png)
 
-> RSim2 geliştirmenin erken aşamasında. Eksikler ve uyumluluğu bozan değişiklikler olabilir.
+> RSim geliştirmenin erken aşamasında. Eksikler ve uyumluluğu bozan değişiklikler olabilir.
 
 ## Özellikler
 
@@ -15,6 +15,7 @@
 - **Fizik.** NVIDIA PhysX ile yer çekimi, sürtünme ve temasla tutma.
 - **Robot içe aktarma.** STL ve OBJ modelli URDF ve MJCF (`.urdf`, `.xml`).
 - **Hareket.** Kesintisiz veya parça parça oynatma, dosyaya kaydetme ve dosyadan yükleme.
+- **Sahne sıfırlama.** Sahneyi bir kez kaydet, herhangi bir hareketten sonra tek tıkla o hâline dön.
 - **Çarpışma denetimi.** Robotun kendisiyle, zeminle ve nesnelerle çarpışması; istenen çiftler yok sayılabilir.
 - **Sim2Real.** PWM servoların StandardFirmata ile, doğrudan veya PCA9685 kartıyla canlı kontrolü. Hareketi Arduino kodu, Arduino başlık dosyası veya Raspberry Pi Python betiği olarak dışa aktarma.
 
@@ -23,8 +24,8 @@
 [JDK 21](https://adoptium.net/temurin/releases/?version=21) ve OpenGL 3.3 destekli bir ekran kartı gerekir.
 
 ```sh
-git clone https://github.com/Gurates/Sim-Deneme.git RSim2
-cd RSim2
+git clone https://github.com/Gurates/Sim1.git RSim
+cd RSim
 ```
 
 Windows:
@@ -39,11 +40,11 @@ Linux ve macOS:
 ./gradlew :app:run
 ```
 
-RSim2, Windows 11'de geliştirilip test ediliyor. Linux ve macOS kütüphaneleri derlemede var, ama henüz kimse denemedi. Denersen sonucu bildirmen işe yarar.
+RSim, Windows 11'de geliştirilip test ediliyor. Linux ve macOS kütüphaneleri derlemede var, ama henüz kimse denemedi. Denersen sonucu bildirmen işe yarar.
 
 ### İlk adımlar
 
-1. **Import Robot**'a tıkla, bir `.urdf` veya MJCF `.xml` dosyası seç. RSim2 projeyi aynı klasöre `robot.json` adıyla kaydeder ve **aynı adlı dosya varsa üzerine yazar**.
+1. **Import Robot**'a tıkla, bir `.urdf` veya MJCF `.xml` dosyası seç. RSim projeyi aynı klasöre `robot.json` adıyla kaydeder ve **aynı adlı dosya varsa üzerine yazar**.
 2. **Import Object** ile sahneye OBJ veya STL model ekle.
 3. **MCP** veya **AI**'a tıkla ve robota ne yapacağını söyle.
 
@@ -87,7 +88,7 @@ MCP hareketleri yalnızca simülasyonda çalışır, canlı eşitleme açıkken 
 - Kaydedilen projeler robotun ayrı çarpışma şekillerini saklamaz. Yeniden açılan projede tutma daha az güvenilirdir, bu yüzden robot dosyasını yeniden içe aktar.
 - Kaydedilen projeler sahnedeki nesneleri içermez.
 - Yapay zekâ hareket planlarken pencere yaklaşık bir saniyeye kadar donabilir.
-- DAE modelleri yüklenmez. RSim2 aynı adlı bir STL veya OBJ dosyası arar.
+- DAE modelleri yüklenmez. RSim aynı adlı bir STL veya OBJ dosyası arar.
 - Yapay zekâ paneli API anahtarlarını `ai_config.json` dosyasında düz metin olarak saklar. Git bu dosyayı yok sayar; dosyayı paylaşma.
 
 ## Katkı

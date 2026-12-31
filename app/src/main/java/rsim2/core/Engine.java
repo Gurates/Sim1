@@ -29,6 +29,7 @@ import rsim2.motion.MotionPlayer;
 import rsim2.motion.MotionSequence;
 import rsim2.scene.Joint;
 import rsim2.scene.SceneNode;
+import rsim2.scene.SceneSnapshot;
 import rsim2.ui.*;
 
 import javax.imageio.ImageIO;
@@ -97,6 +98,7 @@ public class Engine {
     private record NodePose(SceneNode parent, Vector3f position, Quaternionf rotation) {}
     private final Map<SceneNode, NodePose> loadedNodePoses = new IdentityHashMap<>();
     private final Map<Joint, Float> loadedJointAngles = new IdentityHashMap<>();
+    private SceneSnapshot sceneSnapshot;
     private String currentProjectPath = null;
 
     private long lastAutoSaveTime = 0;
@@ -414,6 +416,7 @@ public class Engine {
     }
 
     private void rememberLoadedPose(SceneNode robotRoot) {
+        sceneSnapshot = null;
         loadedNodePoses.clear();
         loadedJointAngles.clear();
         Set<SceneNode> nodes = new HashSet<>();
@@ -467,6 +470,49 @@ public class Engine {
         motionCollisionState = new MotionCollisionState();
         motionCollisionState.beginStep(rootNode, joints);
         physicsWorld.requestSnap();
+        return true;
+    }
+
+    public String sceneSaveBlockReason() {
+        if (rootNode == null || rootNode.getChildren().isEmpty() && joints.isEmpty()) return "Add a robot or an object first.";
+        if (hasActiveMotionTask() || replayLeadIn != null || motionPlayer != null && motionPlayer.isPlaying())
+            return "Stop the motion before saving the scene.";
+        return null;
+    }
+
+    public boolean saveScene() {
+        if (sceneSaveBlockReason() != null) return false;
+        sceneSnapshot = new SceneSnapshot(rootNode, joints, aiPanel == null ? null : aiPanel.getObjectInteractions());
+        return true;
+    }
+
+    public String sceneResetBlockReason() {
+        if (sceneSnapshot == null) return "Save the scene first.";
+        if (!canReplayInteractions()) return "Clear E-stop and disable Sim2Real sync before resetting the scene.";
+        return null;
+    }
+
+    public boolean resetScene() {
+        if (sceneResetBlockReason() != null) return false;
+        replayLeadIn = null;
+        if (motionPlayer != null) {
+            mcpRobot.stopTask(motionPlayer, joints, "Scene reset");
+            motionPlayer.bindJoints(joints);
+            motionPlayer.stop();
+            motionPlayer.loadSequence(null);
+        }
+        if (aiPanel != null) aiPanel.onExternalControl();
+        mcpRobot.noteGripEvent(null);
+
+        for (SceneNode removed : sceneSnapshot.restore(joints, aiPanel == null ? null : aiPanel.getObjectInteractions())) {
+            removed.cleanup();
+        }
+        if (commandHistory != null) commandHistory.clear();
+        if (selectionManager != null) selectionManager.clearSelection();
+        motionCollisionState = new MotionCollisionState();
+        motionCollisionState.beginStep(rootNode, joints);
+        physicsWorld.restart();
+        autoSaveProject();
         return true;
     }
 

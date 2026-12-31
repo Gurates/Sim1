@@ -816,6 +816,32 @@ public class ObjectInteractionController {
     private final Map<SceneNode, Grip> grips = new IdentityHashMap<>();
     private final Map<Joint, Stop> stops = new IdentityHashMap<>();
 
+    public static final class HeldState {
+        private final Map<SceneNode, SceneNode> parents;
+        private final Map<SceneNode, Grip> grips;
+        private final Map<Joint, Stop> stops;
+
+        private HeldState(ObjectInteractionController source) {
+            parents = new IdentityHashMap<>(source.originalParents);
+            grips = new IdentityHashMap<>(source.grips);
+            stops = new IdentityHashMap<>(source.stops);
+        }
+    }
+
+    public HeldState heldState() { return new HeldState(this); }
+
+    public void restoreHeldState(HeldState state) {
+        clearPending();
+        frictionGrips.clear();
+        lastJawAngles.clear();
+        originalParents.clear();
+        originalParents.putAll(state.parents);
+        grips.clear();
+        grips.putAll(state.grips);
+        stops.clear();
+        stops.putAll(state.stops);
+    }
+
     public List<String> updateGripping(SceneNode root, List<Joint> joints) {
         if (contacts != null) return updateFrictionGripping(root, joints);
         List<String> events = new ArrayList<>();

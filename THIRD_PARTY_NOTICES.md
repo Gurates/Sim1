@@ -1,6 +1,6 @@
 # Third-party notices
 
-RSim2 is licensed under the [Apache License 2.0](LICENSE). It uses the components below, which keep their own licenses. Keep this file with every binary package you distribute.
+RSim is licensed under the [Apache License 2.0](LICENSE). It uses the components below, which keep their own licenses. Keep this file with every binary package you distribute.
 
 | Component | Version | License |
 |---|---|---|

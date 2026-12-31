@@ -673,11 +673,15 @@ public final class McpRobotController {
     }
 
     public void disable(MotionPlayer player, List<Joint> joints) {
+        stopTask(player, joints, "MCP disabled");
+    }
+
+    public void stopTask(MotionPlayer player, List<Joint> joints, String reason) {
         if (settling != null && taskActive()) endSettling(taskRoot, joints, player);
         if (taskActive()) {
             player.bindJoints(joints);
             player.stop();
-            finish("stopped", "MCP disabled");
+            finish("stopped", reason);
         }
     }
 

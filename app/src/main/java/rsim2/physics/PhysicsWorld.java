@@ -228,6 +228,10 @@ public class PhysicsWorld implements rsim2.scene.ObjectInteractionController.Con
         }
     }
 
+    public void restart() {
+        destroyScene();
+    }
+
     public void requestSnap() {
         snapRequested = true;
     }
