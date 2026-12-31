@@ -272,13 +272,13 @@ public class AIPanel {
         isOpen.set(visible);
         if (ImGui.begin("AI Assistant", isOpen, ImGuiWindowFlags.None)) {
 
-            ImGui.textColored(0.2f, 0.7f, 1.0f, 1.0f, "[AI] " + config.getProvider().getDisplayName());
+            ImGui.textColored(Theme.LINK, "[AI] " + config.getProvider().getDisplayName());
             ImGui.sameLine();
             ImGui.textDisabled("(" + config.getActiveModel() + ")");
 
             ImGui.sameLine(ImGui.getWindowWidth() - 145.0f);
             if (showSettings) {
-                ImGui.pushStyleColor(ImGuiCol.Button, 0.2f, 0.6f, 0.9f, 1.0f);
+                ImGui.pushStyleColor(ImGuiCol.Button, Theme.ACCENT_SOFT);
                 if (ImGui.smallButton("Settings")) {
                     showSettings = false;
                 }
@@ -310,19 +310,19 @@ public class AIPanel {
                 for (ChatMessage msg : chatHistory) {
                     if (msg == null || msg.text == null) continue;
                     if ("User".equals(msg.sender)) {
-                        ImGui.textColored(0.2f, 0.85f, 0.4f, 1.0f, "You:");
+                        ImGui.textColored(Theme.MUTED, "You:");
                         ImGui.sameLine();
                         renderSafeWrappedText(msg.text);
                     } else if ("System".equals(msg.sender)) {
-                        if (msg.isError) renderSafeColoredWrappedText(1.0f, 0.4f, 0.4f, 1.0f, msg.text);
+                        if (msg.isError) renderSafeColoredWrappedText(Theme.DANGER_TEXT, msg.text);
                         else renderSafeWrappedText(msg.text);
                     } else {
                         if (msg.isError) {
-                            ImGui.textColored(1.0f, 0.35f, 0.35f, 1.0f, "[Error]");
+                            ImGui.textColored(Theme.DANGER_TEXT, "[Error]");
                             ImGui.sameLine();
-                            renderSafeColoredWrappedText(1.0f, 0.4f, 0.4f, 1.0f, msg.text);
+                            renderSafeColoredWrappedText(Theme.DANGER_TEXT, msg.text);
                         } else {
-                            ImGui.textColored(0.2f, 0.65f, 1.0f, 1.0f, "AI:");
+                            ImGui.textColored(Theme.LINK, "AI:");
                             ImGui.sameLine();
                             renderSafeWrappedText(msg.text);
                         }
@@ -332,7 +332,7 @@ public class AIPanel {
             }
 
             if (isLoading) {
-                ImGui.textColored(0.7f, 0.7f, 0.7f, 1.0f, "AI is thinking & planning motion...");
+                ImGui.textColored(Theme.MUTED, "AI is thinking & planning motion...");
             }
 
             if (ImGui.getScrollY() >= ImGui.getScrollMaxY()) {
@@ -377,9 +377,9 @@ public class AIPanel {
         ImGui.popTextWrapPos();
     }
 
-    private void renderSafeColoredWrappedText(float r, float g, float b, float a, String text) {
+    private void renderSafeColoredWrappedText(int color, String text) {
         if (text == null) return;
-        ImGui.pushStyleColor(ImGuiCol.Text, r, g, b, a);
+        ImGui.pushStyleColor(ImGuiCol.Text, color);
         ImGui.pushTextWrapPos(0.0f);
         ImGui.textUnformatted(text);
         ImGui.popTextWrapPos();
@@ -387,7 +387,7 @@ public class AIPanel {
     }
 
     private void renderSettingsSection() {
-        if (ImGui.collapsingHeader("API & Model Settings", ImGuiTreeNodeFlags.DefaultOpen)) {
+        if (Theme.section("API & Model Settings", ImGuiTreeNodeFlags.DefaultOpen)) {
             ImGui.text("AI Provider:");
             ImGui.sameLine(130.0f);
             if (ImGui.radioButton("Google Gemini", selectedProviderIdx, 0)) {

@@ -71,7 +71,7 @@ public class BridgePanel {
     public void render() {
         if (!visible) return;
 
-        float height = Math.min(700.0f, ImGui.getIO().getDisplaySizeY() - 80.0f);
+        float height = Math.min(700.0f, ImGui.getIO().getDisplaySizeY() - 80.0f - StatusBar.HEIGHT);
         ImGui.setNextWindowSize(410.0f, height, ImGuiCond.FirstUseEver);
         ImGui.setNextWindowSizeConstraints(325.0f, 270.0f, Float.MAX_VALUE, Float.MAX_VALUE);
         if (ImGui.begin("Sim2Real", isOpen, ImGuiWindowFlags.NoCollapse)) {
@@ -174,7 +174,7 @@ public class BridgePanel {
         ImGui.textWrapped("The real servos must be at this angle when "
                 + (customPose ? "the simulated robot is in the captured pose." : "every simulated joint is at 0 deg."));
 
-        if (!servoJoints.isEmpty() && ImGui.collapsingHeader("Servo angles (deg)", ImGuiTreeNodeFlags.DefaultOpen)) {
+        if (!servoJoints.isEmpty() && Theme.section("Servo angles (deg)", ImGuiTreeNodeFlags.DefaultOpen)) {
             renderServoAngles(servoJoints);
         }
     }
@@ -199,7 +199,7 @@ public class BridgePanel {
             ImGui.text(oneDecimal(angle));
             ImGui.tableNextColumn();
             if (calibration.reaches(angle)) ImGui.text(oneDecimal(calibration.toCentidegrees(angle) / 100.0));
-            else ImGui.textColored(0.85f, 0.2f, 0.15f, 1.0f, oneDecimal(calibration.toServo(angle)));
+            else ImGui.textColored(Theme.DANGER_TEXT, oneDecimal(calibration.toServo(angle)));
             ImGui.tableNextColumn();
             ImGui.text(calibration.describeReach(joint));
         }

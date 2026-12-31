@@ -44,8 +44,8 @@ RSim is developed and tested on Windows 11. The build includes Linux and macOS l
 
 ### First steps
 
-1. Click **Import Robot** and choose a `.urdf` or MJCF `.xml` file. RSim saves the project as `robot.json` in the same folder and **overwrites an existing file with that name**.
-2. Click **Import Object** to add an OBJ or STL model to the scene.
+1. Click **File > Import Robot** and choose a `.urdf` or MJCF `.xml` file. RSim saves the project as `robot.json` in the same folder and **overwrites an existing file with that name**.
+2. Click **File > Import Object** to add an OBJ or STL model to the scene.
 3. Click **MCP** or **AI** and tell the robot what to do.
 
 No robot at hand? The [SO-101](https://github.com/TheRobotStudio/SO-ARM100) arm in the screenshot is open source.
@@ -60,6 +60,8 @@ No robot at hand? The [SO-101](https://github.com/TheRobotStudio/SO-ARM100) arm 
 | Scroll | Zoom |
 | Left click | Select |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
+| Ctrl+O | Load a project |
+| Ctrl+S, Ctrl+Shift+S | Save the project, save as |
 | Delete | Delete the selection |
 
 ## Connect an AI client
@@ -83,7 +85,7 @@ The copied HTTP configuration contains an access token, so do not commit it. See
 4. Check the **Servo angles** table. Servos turn from 0° to 180°, so live sync stops when a joint leaves its **Sim range**.
 5. Connect to the port and click **Start Live Sync**.
 
-**Save Project** keeps the pins and the servo zero. **Import Robot** clears them.
+**File > Save Project** keeps the pins and the servo zero. **File > Import Robot** clears them.
 
 MCP motion works only in simulation. It is refused while live sync is on.
 

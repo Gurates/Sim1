@@ -77,7 +77,7 @@ public class InspectorPanel {
 
     public void render() {
         float displayWidth = ImGui.getIO().getDisplaySizeX();
-        float displayHeight = ImGui.getIO().getDisplaySizeY();
+        float displayHeight = ImGui.getIO().getDisplaySizeY() - StatusBar.HEIGHT;
         float panelWidth = 320.0f;
         float topOffsetY = 40.0f;
 
@@ -91,7 +91,7 @@ public class InspectorPanel {
         String windowTitle = targetNode != null ? "Inspector (" + targetNode.getId() + ")" : "Inspector";
         ImGui.begin(windowTitle, flags);
 
-        if (rootNode != null && ImGui.collapsingHeader("Scene units")) {
+        if (rootNode != null && Theme.section("Scene units")) {
             Float scale = rootNode.getMetersPerSceneUnit();
             ImFloat meters = new ImFloat(scale == null ? 0 : scale);
             if (ImGui.inputFloat("Meters per unit", meters, 0, 0, "%.6f") && Float.isFinite(meters.get())) {
@@ -111,7 +111,7 @@ public class InspectorPanel {
         valY.set(pos.y);
         valZ.set(pos.z);
 
-        if (ImGui.collapsingHeader("Position", ImGuiTreeNodeFlags.DefaultOpen)) {
+        if (Theme.section("Position", ImGuiTreeNodeFlags.DefaultOpen)) {
             boolean posChanged = false;
 
             ImGui.text("X");
@@ -150,7 +150,7 @@ public class InspectorPanel {
         rotY.set((float) Math.toDegrees(euler.y));
         rotZ.set((float) Math.toDegrees(euler.z));
 
-        if (ImGui.collapsingHeader("Rotation", ImGuiTreeNodeFlags.DefaultOpen)) {
+        if (Theme.section("Rotation", ImGuiTreeNodeFlags.DefaultOpen)) {
             boolean rotChanged = false;
 
             ImGui.text("X");
@@ -202,7 +202,7 @@ public class InspectorPanel {
         Vector3f scale = targetNode.getLocalScale();
         valScale.set(scale.x);
 
-        if (ImGui.collapsingHeader("Scale", ImGuiTreeNodeFlags.DefaultOpen)) {
+        if (Theme.section("Scale", ImGuiTreeNodeFlags.DefaultOpen)) {
             ImGui.text("Scale");
             ImGui.sameLine(50.0f);
             ImGui.setNextItemWidth(-1.0f);
@@ -232,10 +232,10 @@ public class InspectorPanel {
         Joint existingJoint = findJointForChild(targetNode);
 
         if (existingJoint != null) {
-            if (ImGui.collapsingHeader("Joint: " + existingJoint.getId(), ImGuiTreeNodeFlags.DefaultOpen)) {
+            if (Theme.section("Joint: " + existingJoint.getId(), ImGuiTreeNodeFlags.DefaultOpen)) {
                 ImGui.text("Parent:");
                 ImGui.sameLine(70.0f);
-                ImGui.textColored(0.3f, 0.8f, 1.0f, 1.0f,
+                ImGui.textColored(Theme.LINK,
                         existingJoint.getParentNode() != null ? existingJoint.getParentNode().getId() : "None");
 
                 ImGui.text("Type:");
@@ -251,7 +251,7 @@ public class InspectorPanel {
                     ImGui.spacing();
                     ImGui.separator();
                     ImGui.spacing();
-                    ImGui.textColored(0.3f, 0.85f, 1.0f, 1.0f, "Motor Dynamics & Control");
+                    ImGui.textColored(Theme.LINK, "Motor Dynamics & Control");
 
                     MotorController motor = existingJoint.getMotor();
                     float minDeg = (float) Math.toDegrees(motor.getMinLimitRadians());
@@ -297,13 +297,13 @@ public class InspectorPanel {
                     ImGui.text("Motion State: ");
                     ImGui.sameLine();
                     if ("ACCELERATING".equals(status)) {
-                        ImGui.textColored(0.2f, 0.8f, 1.0f, 1.0f, "ACCELERATING");
+                        ImGui.textColored(Theme.LINK, "ACCELERATING");
                     } else if ("CRUISING".equals(status)) {
-                        ImGui.textColored(0.2f, 0.95f, 0.3f, 1.0f, "CRUISING");
+                        ImGui.textColored(Theme.SUCCESS, "CRUISING");
                     } else if ("BRAKING".equals(status)) {
-                        ImGui.textColored(1.0f, 0.75f, 0.2f, 1.0f, "BRAKING");
+                        ImGui.textColored(Theme.WARNING, "BRAKING");
                     } else {
-                        ImGui.textColored(0.6f, 0.6f, 0.6f, 1.0f, "IDLE");
+                        ImGui.textColored(Theme.MUTED, "IDLE");
                     }
 
                     ImGui.textDisabled(String.format("Max Cap: %.1f rad/s | Limits: [%.0f deg, %.0f deg]",
@@ -318,7 +318,7 @@ public class InspectorPanel {
                 ImGui.spacing();
                 ImGui.separator();
                 ImGui.spacing();
-                ImGui.textColored(0.2f, 0.7f, 1.0f, 1.0f, "Hardware / Pin Mapping");
+                ImGui.textColored(Theme.LINK, "Hardware / Pin Mapping");
 
                 jointOutputVal.set(existingJoint.getServoOutput().ordinal());
                 ImGui.setNextItemWidth(180.0f);
@@ -369,7 +369,7 @@ public class InspectorPanel {
                         ServoMapping.validate(existingJoint);
                     } catch (IllegalArgumentException error) {
                         ImGui.pushTextWrapPos(0.0f);
-                        ImGui.textColored(1.0f, 0.45f, 0.35f, 1.0f, error.getMessage());
+                        ImGui.textColored(Theme.DANGER_TEXT, error.getMessage());
                         ImGui.popTextWrapPos();
                     }
                 }
@@ -397,10 +397,8 @@ public class InspectorPanel {
         ImGui.spacing();
 
         if (targetNode.getParent() != null) {
-            ImGui.pushStyleColor(ImGuiCol.Button, 0.85f, 0.25f, 0.25f, 1.0f);
-            ImGui.pushStyleColor(ImGuiCol.ButtonHovered, 0.95f, 0.35f, 0.35f, 1.0f);
-            ImGui.pushStyleColor(ImGuiCol.ButtonActive, 0.70f, 0.15f, 0.15f, 1.0f);
-            ImGui.pushStyleColor(ImGuiCol.Text, 1.0f, 1.0f, 1.0f, 1.0f);
+            Theme.pushButton(Theme.DANGER_SOFT, Theme.DANGER_SOFT_HOVER);
+            ImGui.pushStyleColor(ImGuiCol.Text, Theme.DANGER_TEXT);
 
             if (ImGui.button("Delete Object", -1.0f, 32.0f)) {
                 if (engine != null) {
@@ -415,7 +413,8 @@ public class InspectorPanel {
                 }
             }
 
-            ImGui.popStyleColor(4);
+            ImGui.popStyleColor();
+            Theme.popButton();
         }
 
         ImGui.end();

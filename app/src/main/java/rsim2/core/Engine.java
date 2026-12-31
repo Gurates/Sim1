@@ -78,6 +78,7 @@ public class Engine {
     private ImGuiLayer imguiLayer;
     private SelectionManager selectionManager;
     private ToolbarPanel toolbarPanel;
+    private StatusBar statusBar;
     private HierarchyPanel hierarchyPanel;
     private AllJointsPanel allJointsPanel;
     private InspectorPanel inspectorPanel;
@@ -186,7 +187,7 @@ public class Engine {
         setWindowIcon();
 
         GL.createCapabilities();
-        glClearColor(0.13f, 0.18f, 0.26f, 1.0f);
+        glClearColor(0.225f, 0.235f, 0.25f, 1.0f);
 
         glEnable(GL_DEPTH_TEST);
         glEnable(GL_BLEND);
@@ -230,6 +231,7 @@ public class Engine {
         hierarchyPanel = new HierarchyPanel(rootNode, selectionManager);
         allJointsPanel = new AllJointsPanel(this, rootNode, joints, commandHistory);
         inspectorPanel = new InspectorPanel(this, rootNode, selectionManager, joints, commandHistory);
+        statusBar = new StatusBar(fpsLimit);
     }
 
     public void loadProject(String filePath) {
@@ -705,6 +707,18 @@ public class Engine {
         }
     }
 
+    // Also active while a text field is focused.
+    private void handleFileShortcuts() {
+        if (!input.isKeyDown(GLFW_KEY_LEFT_CONTROL) && !input.isKeyDown(GLFW_KEY_RIGHT_CONTROL)) return;
+        if (input.isKeyPressed(GLFW_KEY_O)) {
+            toolbarPanel.openProject();
+        } else if (input.isKeyPressed(GLFW_KEY_S)) {
+            boolean shift = input.isKeyDown(GLFW_KEY_LEFT_SHIFT) || input.isKeyDown(GLFW_KEY_RIGHT_SHIFT);
+            if (shift) toolbarPanel.saveProjectAs();
+            else toolbarPanel.saveProject();
+        }
+    }
+
     private void loop() {
         double lastTime = glfwGetTime();
 
@@ -883,7 +897,11 @@ public class Engine {
             }
 
             if (toolbarPanel != null) {
+                handleFileShortcuts();
                 toolbarPanel.render();
+            }
+            if (statusBar != null) {
+                statusBar.render();
             }
             if (hierarchyPanel != null) {
                 hierarchyPanel.render();

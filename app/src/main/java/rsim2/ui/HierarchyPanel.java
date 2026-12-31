@@ -23,7 +23,7 @@ public class HierarchyPanel {
     }
 
     public void render() {
-        float displayHeight = ImGui.getIO().getDisplaySizeY();
+        float displayHeight = ImGui.getIO().getDisplaySizeY() - StatusBar.HEIGHT;
         float panelWidth = 280.0f;
         float topOffsetY = 40.0f;
         float totalHeight = displayHeight - topOffsetY;

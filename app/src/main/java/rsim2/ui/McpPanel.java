@@ -55,7 +55,7 @@ public final class McpPanel {
         if (ImGui.begin("MCP Connection", open)) {
             ImGui.textWrapped("Connect a local MCP client to RSim2. HTTP connects directly to the running app.");
             ImGui.spacing();
-            ImGui.textColored(bridge.isEnabled() ? 0.1f : 0.8f, 0.55f, 0.2f, 1,
+            ImGui.textColored(bridge.isEnabled() ? Theme.SUCCESS : Theme.WARNING,
                     bridge.isEnabled() ? "Live simulation bridge enabled" : "MCP disabled");
             ImGui.beginDisabled(testing);
             if (ImGui.button(bridge.isEnabled() ? "Disable MCP" : "Enable MCP")) {

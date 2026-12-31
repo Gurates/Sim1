@@ -44,8 +44,8 @@ RSim, Windows 11'de geliştirilip test ediliyor. Linux ve macOS kütüphaneleri 
 
 ### İlk adımlar
 
-1. **Import Robot**'a tıkla, bir `.urdf` veya MJCF `.xml` dosyası seç. RSim projeyi aynı klasöre `robot.json` adıyla kaydeder ve **aynı adlı dosya varsa üzerine yazar**.
-2. **Import Object** ile sahneye OBJ veya STL model ekle.
+1. **File > Import Robot**'a tıkla, bir `.urdf` veya MJCF `.xml` dosyası seç. RSim projeyi aynı klasöre `robot.json` adıyla kaydeder ve **aynı adlı dosya varsa üzerine yazar**.
+2. **File > Import Object** ile sahneye OBJ veya STL model ekle.
 3. **MCP** veya **AI**'a tıkla ve robota ne yapacağını söyle.
 
 Elinde robot modeli yoksa, görseldeki [SO-101](https://github.com/TheRobotStudio/SO-ARM100) açık kaynaktır.
@@ -60,6 +60,8 @@ Elinde robot modeli yoksa, görseldeki [SO-101](https://github.com/TheRobotStudi
 | Tekerlek | Yakınlaşma |
 | Sol tık | Seçme |
 | Ctrl+Z, Ctrl+Y | Geri alma, yineleme |
+| Ctrl+O | Proje açma |
+| Ctrl+S, Ctrl+Shift+S | Projeyi kaydetme, farklı kaydetme |
 | Delete | Seçileni silme |
 
 ## Yapay zekâ istemcisini bağlama
@@ -83,7 +85,7 @@ Kopyalanan HTTP ayarında erişim anahtarı var, commit etme. Araç listesi ve i
 4. **Servo angles** tablosunu kontrol et. Servolar 0° ile 180° arasında döner, bu yüzden bir eklem **Sim range** dışına çıkarsa canlı eşitleme durur.
 5. Porta bağlan ve **Start Live Sync**'e tıkla.
 
-**Save Project** pinleri ve servo sıfırını saklar, **Import Robot** bunları siler.
+**File > Save Project** pinleri ve servo sıfırını saklar, **File > Import Robot** bunları siler.
 
 MCP hareketleri yalnızca simülasyonda çalışır, canlı eşitleme açıkken reddedilir.
 

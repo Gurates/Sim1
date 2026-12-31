@@ -60,10 +60,10 @@ public class CollisionPanel {
     }
 
     private void renderPhysicsSection() {
-        if (engine == null || !ImGui.collapsingHeader("Physics (PhysX)")) return;
+        if (engine == null || !Theme.section("Physics (PhysX)")) return;
         PhysicsWorld physics = engine.getPhysicsWorld();
         if (!PhysicsWorld.isAvailable()) {
-            ImGui.textColored(0.9f, 0.4f, 0.4f, 1f, "PhysX native library could not be loaded.");
+            ImGui.textColored(Theme.DANGER_TEXT, "PhysX native library could not be loaded.");
             Throwable error = rsim2.physics.PhysX.getLoadError();
             if (error != null) ImGui.textWrapped(error.toString());
             return;
@@ -159,15 +159,15 @@ public class CollisionPanel {
             debugWireframes.set(collisionWorld.isDebugWireframesEnabled());
 
             if (!filter.isEnabled()) {
-                ImGui.pushStyleColor(ImGuiCol.Button, 0.35f, 0.35f, 0.35f, 1.0f);
+                ImGui.pushStyleColor(ImGuiCol.Button, Theme.SECTION);
                 ImGui.button("Disabled", -1.0f, 26.0f);
                 ImGui.popStyleColor();
             } else if (result.hasCollision()) {
-                ImGui.pushStyleColor(ImGuiCol.Button, 0.85f, 0.2f, 0.2f, 1.0f);
+                ImGui.pushStyleColor(ImGuiCol.Button, Theme.DANGER);
                 ImGui.button(String.format("🔴 %d Collisions Detected", result.getCollisionCount()), -1.0f, 26.0f);
                 ImGui.popStyleColor();
             } else {
-                ImGui.pushStyleColor(ImGuiCol.Button, 0.15f, 0.65f, 0.35f, 1.0f);
+                ImGui.pushStyleColor(ImGuiCol.Button, Theme.SUCCESS_SOFT);
                 ImGui.button("🟢 Safe (No Collision)", -1.0f, 26.0f);
                 ImGui.popStyleColor();
             }
@@ -182,7 +182,7 @@ public class CollisionPanel {
                 filter.setGroundCollisionEnabled(enableGroundCollision.get());
             }
 
-            if (ImGui.collapsingHeader("Allow Robot Contact")) {
+            if (Theme.section("Allow Robot Contact")) {
                 List<SceneNode> objects = ObjectInteractionController.objects(rootNode);
                 if (objects.isEmpty()) ImGui.textDisabled("No scene objects.");
                 for (int i = 0; i < objects.size(); i++) {
@@ -208,14 +208,14 @@ public class CollisionPanel {
             }
 
             if (filter.isAutoAcmComputed()) {
-                ImGui.textColored(0.3f, 0.8f, 0.4f, 1.0f, "ACM (Allowed Collision Matrix): Active");
+                ImGui.textColored(Theme.SUCCESS, "ACM (Allowed Collision Matrix): Active");
             }
 
             ImGui.separator();
             ImGui.spacing();
 
             if (result.hasCollision() && filter.isEnabled()) {
-                ImGui.textColored(1.0f, 0.4f, 0.4f, 1.0f, "Colliding Parts:");
+                ImGui.textColored(Theme.DANGER_TEXT, "Colliding Parts:");
 
                 if (ImGui.button("Ignore Current Contacts", -1.0f, 24.0f)) {
                     filter.ignoreCurrentContacts(result);
@@ -243,7 +243,7 @@ public class CollisionPanel {
 
             Set<String> ignoredPairs = filter.getCustomIgnoredPairs();
             if (!ignoredPairs.isEmpty()) {
-                if (ImGui.collapsingHeader("Ignored Pairs (" + ignoredPairs.size() + ")")) {
+                if (Theme.section("Ignored Pairs (" + ignoredPairs.size() + ")")) {
                     if (ImGui.button("Clear All", -1.0f, 22.0f)) {
                         filter.clearIgnoredPairs();
                     }

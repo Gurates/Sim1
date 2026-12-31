@@ -22,7 +22,7 @@ public class SceneObjectHierarchy {
         if (ImGui.begin("Scene Object Hierarchy", open)) {
             List<SceneNode> objects = ObjectInteractionController.objects(rootNode);
             if (objects.isEmpty()) {
-                ImGui.textDisabled("No scene objects. Use Import Object to add one.");
+                ImGui.textDisabled("No scene objects. Use File > Import Object to add one.");
             }
             for (int i = 0; i < objects.size(); i++) {
                 SceneNode object = objects.get(i);

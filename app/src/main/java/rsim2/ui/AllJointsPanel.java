@@ -39,7 +39,7 @@ public class AllJointsPanel {
     }
 
     public void render() {
-        float displayHeight = ImGui.getIO().getDisplaySizeY();
+        float displayHeight = ImGui.getIO().getDisplaySizeY() - StatusBar.HEIGHT;
         float panelWidth = 280.0f;
         float topOffsetY = 40.0f;
         float totalHeight = displayHeight - topOffsetY;
@@ -73,13 +73,13 @@ public class AllJointsPanel {
                 ImGui.textDisabled("(" + typeStr + ")");
                 ImGui.sameLine(ImGui.getWindowWidth() - 75.0f);
 
-                ImGui.pushStyleColor(ImGuiCol.Button, 0.75f, 0.2f, 0.2f, 1.0f);
-                ImGui.pushStyleColor(ImGuiCol.ButtonHovered, 0.85f, 0.3f, 0.3f, 1.0f);
-                ImGui.pushStyleColor(ImGuiCol.ButtonActive, 0.65f, 0.1f, 0.1f, 1.0f);
+                Theme.pushButton(Theme.DANGER_SOFT, Theme.DANGER_SOFT_HOVER);
+                ImGui.pushStyleColor(ImGuiCol.Text, Theme.DANGER_TEXT);
                 if (ImGui.button("Delete##del_" + joint.getId(), 60.0f, 22.0f)) {
                     jointToDelete = joint;
                 }
-                ImGui.popStyleColor(3);
+                ImGui.popStyleColor();
+                Theme.popButton();
 
                 ImGui.separator();
             }
